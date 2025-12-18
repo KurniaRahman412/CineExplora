@@ -11,6 +11,10 @@ const baseUrl = `http://www.omdbapi.com/?apikey=${dotenv.config().parsed.OMDB_AP
 app.use(express.json());
 app.use(express.static("public"));
 
+app.get("/", (req, res) => {
+     res.send("Server Node.js berhasil berjalan di Vercel!");
+});
+
 app.get("/film", async (req, res) => {
      const page = parseInt(req.query.page) || 1;
      const p1 = page * 3 - 2;
