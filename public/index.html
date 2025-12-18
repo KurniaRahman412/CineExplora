@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+     <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <title>Daftar Film - OMDB</title>
+          <link rel="stylesheet" href="assets/css/styles.css" />
+     </head>
+     <body>
+          <header>
+               <h1>Daftar Film</h1>
+               <p>Data dari OMDB API</p>
+          </header>
+          <div class="pencarian">
+               <input type="text" name="search" id="search" placeholder="Cari film..." />
+               <button id="cari">Cari</button>
+          </div>
+          <div id="result">
+               <!-- Total hasil pencarian akan ditampilkan di sini -->
+          </div>
+          <div id="pagination-container">
+               <button class="pagination-btn disable" id="previous-btn" >Kembali</button>
+               <div id="pagination-number">
+                    <!-- Kontrol pagination akan dimuat di sini -->
+               </div>
+               <button class="pagination-btn disable" id="next-btn">Selanjutnya</button>
+          </div>
+          <div id="container" class="daftar-film">
+               <!-- Kartu film akan dimuat di sini -->
+          </div>
+          <script src="assets/js/script.js"></script>
+     </body>
+</html>

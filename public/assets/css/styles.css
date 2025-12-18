@@ -1,0 +1,120 @@
+body {
+     font-family: sans-serif;
+     margin: 0;
+     padding: 0;
+     background-color: #f4f4f4;
+     color: #333;
+}
+
+header {
+     text-align: center;
+     padding: 20px;
+     background-image: url("/assets/img/bg.jpg");
+     background-repeat: no-repeat;
+     background-size: cover;
+     color: white;
+}
+.pencarian {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     margin: 20px 0;
+     gap: 10px;
+}
+
+#search {
+     width: 80%;
+     max-width: 400px;
+     padding: 10px;
+     display: block;
+     border: 1px solid #ccc;
+     border-radius: 4px;
+     font-size: 16px;
+}
+
+#pagination-container {
+     display: flex;
+     justify-content: center;
+     text-align: center;
+     margin: 20px 0;
+}
+.disable {
+     background-color: #95a5a6;
+     cursor: not-allowed;
+     margin: 0 5px;
+     padding: 8px 12px;
+     font-size: 14px;
+     border: none;
+     border-radius: 4px;
+}
+.pagination-btn {
+     margin: 0 5px;
+     padding: 8px 12px;
+     font-size: 14px;
+     border: none;
+     border-radius: 4px;
+     background-color: #3498db;
+     color: white;
+     cursor: pointer;
+}
+.active {
+     font-weight: bold;
+     background-color: rgb(95, 95, 95);
+     cursor: default;
+}
+#cari {
+     display: block;
+     padding: 10px 30px;
+     font-size: 16px;
+     background-color: #2980b9;
+     color: white;
+     border: none;
+     border-radius: 4px;
+     cursor: pointer;
+}
+
+#result {
+     text-align: center;
+     font-size: 14pt;
+     margin-bottom: 10px;
+}
+
+#container {
+     max-width: 800px;
+     margin: 0 auto;
+     padding: 20px;
+}
+.daftar-film {
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+     gap: 20px;
+     padding: 20px;
+     max-width: 1200px;
+     margin: 0 auto;
+}
+
+.film-card {
+     background-color: white;
+     border-radius: 8px;
+     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+     overflow: hidden;
+     transition: transform 0.2s;
+     cursor: pointer;
+}
+
+.film-card:hover {
+     transform: translateY(-5px);
+}
+
+.film-card img {
+     width: 100%;
+     object-fit: cover;
+}
+.film-info {
+     font-size: 8pt;
+     padding: 10px;
+}
+.film-card a {
+     text-decoration: none;
+     color: #333;
+}
