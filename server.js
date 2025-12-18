@@ -3,6 +3,7 @@ const axios = require("axios");
 const dotenv = require("dotenv");
 const port = 3000;
 const app = express();
+const path = require('path');
 
 const omdbApi = dotenv.config().parsed.OMDB_KEY;
 const ytApi = dotenv.config().parsed.YOUTUBE_KEY;
@@ -12,9 +13,10 @@ const ytUrl = `https://www.googleapis.com/youtube/v3/search?key=${ytApi}&part=sn
 
 app.use(express.json());
 app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.get("/", (req, res) => {
-     res.send("Server Node.js berhasil berjalan di Vercel!");
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get("/film", async (req, res) => {
