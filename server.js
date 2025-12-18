@@ -4,9 +4,11 @@ const dotenv = require("dotenv");
 const port = 3000;
 const app = express();
 
-const omdbApi = dotenv.config().parsed.OMDB_API_KEY;
-const keyword = "2025";
-const baseUrl = `http://www.omdbapi.com/?apikey=${dotenv.config().parsed.OMDB_API_KEY}&s=${keyword}`;
+const omdbApi = dotenv.config().parsed.OMDB_KEY;
+const ytApi = dotenv.config().parsed.YOUTUBE_KEY;
+const keyword = "Harry";
+const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=${keyword}`;
+const ytUrl = `https://www.googleapis.com/youtube/v3/search?key=${ytApi}&part=snippet`;
 
 app.use(express.json());
 app.use(express.static("public"));
@@ -77,7 +79,7 @@ app.get("/search", async (req, res) => {
 app.get("/detail/:imdbID", async (req, res) => {
      const imdbID = req.params.imdbID;
      try {
-          const response = await axios.get(`http://www.omdbapi.com/?i=${imdbID}&apikey=8c913c4e`);
+          const response = await axios.get(`http://www.omdbapi.com/?i=${imdbID}&apikey=${omdbApi}`);
           const movieDetail = response.data;
           if (movieDetail.Response === "False") {
                return res.status(404).send("Movie not found");
@@ -88,6 +90,32 @@ app.get("/detail/:imdbID", async (req, res) => {
      }
 });
 
+const trailerCache = {};
+
+app.get("/trailer/:title", async (req, res) => {
+     const title = req.params.title;
+
+     // Cek apakah sudah ada di cache
+     if (trailerCache[title]) {
+          console.log(`Mengambil cache untuk: ${title}`);
+          return res.json(trailerCache[title]);
+     }
+
+     try {
+          const response = await axios.get(`https://www.googleapis.com/youtube/v3/search?key=${ytApi}&part=snippet&q=${encodeURIComponent(title)}+official+trailer&type=video&maxResults=1`);
+
+          if (!response.data.items || response.data.items.length === 0) {
+               return res.status(404).send("Trailer not found");
+          }
+
+          // Simpan hasil ke cache sebelum dikirim
+          trailerCache[title] = response.data;
+
+          res.json(response.data);
+     } catch (error) {
+          res.status(500).send("Error fetching trailer");
+     }
+});
 app.listen(port, () => {
      console.log(`Server is running on http://localhost:${port}`);
 });

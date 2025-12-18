@@ -36,7 +36,7 @@ function renderFilm(dataArray, totalResults, currentPage) {
           const card = document.createElement("div");
           card.className = "film-card";
           card.innerHTML = `
-            <a href='detail.html?imdbID=${film.imdbID}'>
+            <a href='detail.html?imdbID=${film.imdbID}&title=${film.Title}'>
                 <img src="${film.Poster !== "N/A" ? film.Poster : "https://via.placeholder.com/300x450"}" alt="${film.Title}">
                 <div class="film-info">
                     <h3>${film.Title} (${film.Year})</h3>
@@ -110,21 +110,22 @@ document.querySelector("#previous-btn").onclick = () => {
 };
 
 async function loadData(page, query = "") {
-     currentPage = page; // Update halaman aktif
-     currentSearch = query; // Update kata kunci aktif
+     currentPage = page;
+     currentSearch = query;
 
-     // Tentukan URL: Jika ada query pakai /search, jika tidak pakai /film
+     // Simpan ke Session Storage
+     sessionStorage.setItem("lastSearch", query);
+     sessionStorage.setItem("lastPage", page);
+
      const url = query ? `/search?title=${encodeURIComponent(query)}&page=${page}` : `/film?page=${page}`;
 
      try {
           const response = await fetch(url);
           const data = await response.json();
-
-          // Sesuaikan dengan nama object dari server.js (kita pakai data.movies)
           const movies = data.movies || data.dataFilm;
 
-          container.innerHTML = ""; // Bersihkan layar
-          renderFilm(movies, data.totalResults);
+          container.innerHTML = "";
+          renderFilm(movies, data.totalResults, page);
           renderPagination(Math.ceil(data.totalResults / 30), page);
      } catch (error) {
           console.error("Error:", error);
@@ -132,4 +133,16 @@ async function loadData(page, query = "") {
 }
 
 // Load awal
-document.addEventListener("DOMContentLoaded", () => fetchMovies(1));
+// Saat halaman dimuat, cek apakah ada data pencarian sebelumnya
+document.addEventListener("DOMContentLoaded", () => {
+     const savedSearch = sessionStorage.getItem("lastSearch");
+     const savedPage = sessionStorage.getItem("lastPage");
+
+     if (savedSearch) {
+          currentSearch = savedSearch;
+          currentPage = parseInt(savedPage) || 1;
+          loadData(currentPage, currentSearch);
+     } else {
+          fetchMovies(1); // Default awal jika tidak ada cache
+     }
+});

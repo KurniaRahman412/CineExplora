@@ -20,9 +20,13 @@ const render = `<div id="hero">
             <p id="country">United States</p>
         </div>`;
 
+const trailer = `<iframe id="youtubePlayer" src="" frameborder="0" allowfullscreen></iframe>`;
+
 const container = document.getElementById("container");
+const trailerContainer = document.getElementById("trailer-container");
 const urlParams = new URLSearchParams(window.location.search);
 const imdbID = urlParams.get("imdbID");
+const title = urlParams.get("title");
 
 async function fetchFilmDetail() {
      try {
@@ -48,10 +52,52 @@ function renderFilmDetail(film) {
      document.getElementById("actors").textContent = film.Actors;
      document.getElementById("country").textContent = film.Country;
 }
+
+async function fetchFilmTrailer() {
+     const movieTitle = new URLSearchParams(window.location.search).get("title");
+     if (!movieTitle) return;
+
+     // Cek LocalStorage
+     const cachedId = localStorage.getItem(`trailer_${movieTitle}`);
+     if (cachedId) {
+          console.log("Mengambil trailer dari LocalStorage");
+          return displayTrailer(cachedId);
+     }
+
+     try {
+          const response = await fetch(`/trailer/${encodeURIComponent(movieTitle)}`);
+          const data = await response.json();
+          const videoId = data.items[0].id.videoId;
+
+          // Simpan ke LocalStorage
+          localStorage.setItem(`trailer_${movieTitle}`, videoId);
+
+          displayTrailer(videoId);
+     } catch (error) {
+          console.error(error);
+     }
+}
+
+function displayTrailer(videoId) {
+     const trailerContainer = document.getElementById("trailer-container");
+     // Memasukkan iframe YouTube ke dalam container
+     trailerContainer.innerHTML = `
+        <iframe 
+            width="100%" 
+            height="400" 
+            src="https://www.youtube.com/embed/${videoId}" 
+            frameborder="0" 
+            allowfullscreen>
+        </iframe>
+    `;
+}
 // Panggil fungsi untuk mengambil dan menampilkan detail film
+fetchFilmTrailer();
 fetchFilmDetail();
 
 // Event listener untuk tombol kembali
 document.querySelector("#back").addEventListener("click", () => {
-     window.history.back();
+     window.location.href = "index.html";
+     // Karena kita pakai sessionStorage di index.html,
+     // saat pindah ke index.html, script akan otomatis membaca pencarian terakhir.
 });
