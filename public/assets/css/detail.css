@@ -1,51 +1,161 @@
+/* --- Root & Base Styles --- */
 body {
-     font-family: Arial, sans-serif;
+     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
      margin: 0;
      padding: 0;
-     background-color: #e3fafd;
+     background-color: #0b1622; /* Warna gelap agar lebih sinematik */
      color: #333;
 }
 
-#container {
-     background-color: white;
-     width: 700px;
-     margin: auto;
-}
+/* --- Header & Navigation --- */
 header {
-     font-size: 16pt;
+     font-size: 1.2rem;
      display: flex;
      gap: 20px;
-     justify-content: start;
      align-items: center;
-     padding: 0 10rem;
-     background-color: #2c3e50;
+     padding: 10px 5%;
+     background-color: #1a252f;
      color: white;
+     position: sticky;
+     top: 0;
+     z-index: 1000;
 }
 
-a {
-     text-decoration: none;
-     color: inherit;
-}
-
-#hero {
-     display: flex;
-     padding: 20px;
-}
-#hero img {
-     width: 100px;
-     height: auto;
-     border-radius: 8px;
-     margin-right: 20px;
-     border: 1px solid;
-     border-radius: 10px;
-     overflow: hidden;
-}
-#detail {
-     max-width: 800px;
-     padding: 0 20px;
-}
 #back {
      font-size: 24pt;
      font-weight: bold;
      cursor: pointer;
+     transition: color 0.3s;
+}
+
+#back:hover {
+     color: #3498db;
+}
+
+/* --- Main Layout Container --- */
+#container {
+     background-color: white;
+     margin: 0 auto;
+     width: 100%;
+     max-width: 1000px;
+     box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+     min-height: 100vh;
+}
+
+/* --- Hero Section (Backdrop & Poster) --- */
+#hero {
+     position: relative;
+     color: white;
+     background-size: cover;
+     background-position: center;
+     padding: 60px 40px;
+     display: flex;
+     flex-direction: row; /* Default Desktop */
+     gap: 30px;
+     align-items: center;
+}
+
+#poster {
+     width: 200px !important;
+     border-radius: 12px;
+     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+     border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+#info h2 {
+     margin: 0 0 10px 0;
+     font-size: 2rem;
+     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+#genre {
+     color: #ccc;
+     margin-bottom: 15px;
+}
+
+#rate {
+     font-weight: bold;
+     color: #f1c40f;
+     font-size: 1.3em;
+     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* --- Content Detail Section --- */
+#detail {
+     padding: 30px;
+}
+
+#detail h4 {
+     border-left: 4px solid #3498db;
+     padding-left: 10px;
+     margin-top: 25px;
+     font-size: 1.2rem;
+}
+
+#plot {
+     line-height: 1.6;
+     color: #444;
+     text-align: justify;
+}
+
+/* --- Metadata Grid --- */
+.meta-grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+     gap: 15px;
+     margin-top: 30px;
+     font-size: 0.95em;
+     background: #f8f9fa;
+     padding: 20px;
+     border-radius: 12px;
+     border: 1px solid #eee;
+}
+
+.meta-grid div {
+     padding: 5px 0;
+}
+
+/* --- Video / Trailer Section --- */
+.video-wrapper {
+     background: #000;
+     line-height: 0;
+     width: 100%;
+}
+
+iframe {
+     border: none;
+}
+
+/* --- RESPONSIVE DESIGN (HP) --- */
+@media (max-width: 768px) {
+     header {
+          padding: 10px 20px;
+     }
+
+     #hero {
+          flex-direction: column; /* Tumpuk ke bawah di HP */
+          text-align: center;
+          padding: 40px 20px;
+     }
+
+     #poster {
+          width: 160px !important;
+          margin: 0 auto;
+     }
+
+     #info h2 {
+          font-size: 1.5rem;
+     }
+
+     .meta-grid {
+          grid-template-columns: 1fr; /* Satu kolom saja di HP */
+     }
+
+     #detail {
+          padding: 20px;
+     }
+
+     iframe {
+          height: 250px; /* Ukuran video lebih kecil di HP */
+     }
 }

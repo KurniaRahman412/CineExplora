@@ -1,124 +1,113 @@
 const express = require("express");
 const axios = require("axios");
 const dotenv = require("dotenv");
-const port = 3000;
-const app = express();
-const path = require('path');
+const path = require("path");
 
-const omdbApi = dotenv.config().parsed.OMDB_KEY;
-const ytApi = dotenv.config().parsed.YOUTUBE_KEY;
-const keyword = "Harry";
-const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=${keyword}`;
-const ytUrl = `https://www.googleapis.com/youtube/v3/search?key=${ytApi}&part=snippet`;
+dotenv.config(); // Memuat variabel lingkungan dari file .env
+const app = express();
+const port = 3000;
+
+// Konfigurasi API Keys dari .env
+const omdbApi = process.env.OMDB_KEY;
+const tmdbApi = process.env.TMDB_KEY;
 
 app.use(express.json());
-app.use(express.static("public"));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static("public")); // Folder untuk file statis (html, css, js)
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
+/**
+ * Endpoint Utama: Mengambil film default (Harry Potter)
+ * Menggabungkan 3 halaman OMDB (30 film) untuk satu kali load di frontend
+ */
 app.get("/film", async (req, res) => {
      const page = parseInt(req.query.page) || 1;
      const p1 = page * 3 - 2;
      const p2 = page * 3 - 1;
      const p3 = page * 3;
+     const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=Harry`;
+
      try {
-          // const response = await axios.get(`http://www.omdbapi.com/?s=harry&apikey=${omdbApi}`);
           const [res1, res2, res3] = await Promise.all([axios.get(`${baseUrl}&page=${p1}`), axios.get(`${baseUrl}&page=${p2}`), axios.get(`${baseUrl}&page=${p3}`)]);
+
           const allMovies = [...(res1.data.Search || []), ...(res2.data.Search || []), ...(res3.data.Search || [])];
-          if (allMovies.length === 0) {
-               return res.status(404).send("No movies found");
-          }
+
           res.json({
                movies: allMovies,
-               totalResults: res1.data.totalResults,
+               totalResults: res1.data.totalResults || 0,
           });
      } catch (error) {
           res.status(500).send("Error fetching movie data");
      }
 });
 
+/**
+ * Endpoint Search: Mencari film berdasarkan judul dari input user
+ */
 app.get("/search", async (req, res) => {
-     // 1. Ambil input dari user (termasuk page)
-     const { title, year, genre } = req.query;
+     const { title } = req.query;
      const page = parseInt(req.query.page) || 1;
-
-     // 2. Hitung urutan halaman untuk OMDB (karena kita ambil 3 halaman per klik)
      const p1 = page * 3 - 2;
      const p2 = page * 3 - 1;
      const p3 = page * 3;
 
      try {
-          // 3. Bangun Base URL untuk OMDB berdasarkan input pencarian
-          let baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=${encodeURIComponent(title)}`;
-          if (year) baseUrl += `&y=${encodeURIComponent(year)}`;
-          if (genre) baseUrl += `&genre=${encodeURIComponent(genre)}`;
-
-          // 4. Panggil 3 halaman secara bersamaan menggunakan Promise.all
+          const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=${encodeURIComponent(title)}`;
           const [res1, res2, res3] = await Promise.all([axios.get(`${baseUrl}&page=${p1}`), axios.get(`${baseUrl}&page=${p2}`), axios.get(`${baseUrl}&page=${p3}`)]);
 
-          // 5. Gabungkan hasil dari 3 halaman tersebut
           const allMovies = [...(res1.data.Search || []), ...(res2.data.Search || []), ...(res3.data.Search || [])];
 
-          // 6. Validasi jika tidak ada hasil
-          if (allMovies.length === 0) {
-               return res.status(404).json({ message: "No movies found" });
-          }
+          if (allMovies.length === 0) return res.status(404).json({ message: "No movies found" });
 
-          // 7. Kirim data gabungan dan totalResults (diambil dari res1 saja)
           res.json({
-               movies: allMovies, // Ubah dari dataFilm ke movies agar sama dengan endpoint /film
+               movies: allMovies,
                totalResults: res1.data.totalResults || "0",
           });
      } catch (error) {
-          console.error(error);
-          res.status(500).send("Error fetching movie data");
+          res.status(500).send("Error fetching search data");
      }
 });
 
-app.get("/detail/:imdbID", async (req, res) => {
-     const imdbID = req.params.imdbID;
-     try {
-          const response = await axios.get(`http://www.omdbapi.com/?i=${imdbID}&apikey=${omdbApi}`);
-          const movieDetail = response.data;
-          if (movieDetail.Response === "False") {
-               return res.status(404).send("Movie not found");
-          }
-          res.json(movieDetail);
-     } catch (error) {
-          res.status(500).send("Error fetching movie detail");
-     }
-});
-
-const trailerCache = {};
-
-app.get("/trailer/:title", async (req, res) => {
-     const title = req.params.title;
-
-     // Cek apakah sudah ada di cache
-     if (trailerCache[title]) {
-          console.log(`Mengambil cache untuk: ${title}`);
-          return res.json(trailerCache[title]);
-     }
+/**
+ * Endpoint Detail TMDB: Mengambil data lengkap (Sinopsis ID/EN & Trailer)
+ * Menggunakan ID IMDb untuk mencari data di database TMDB
+ */
+app.get("/detail-tmdb/:imdbID", async (req, res) => {
+     const { imdbID } = req.params;
 
      try {
-          const response = await axios.get(`https://www.googleapis.com/youtube/v3/search?key=${ytApi}&part=snippet&q=${encodeURIComponent(title)}+official+trailer&type=video&maxResults=1`);
+          // 1. Cari ID internal TMDB berdasarkan IMDb ID
+          const findUrl = `https://api.themoviedb.org/3/find/${imdbID}?api_key=${tmdbApi}&external_source=imdb_id&language=id-ID`;
+          const findRes = await axios.get(findUrl);
 
-          if (!response.data.items || response.data.items.length === 0) {
-               return res.status(404).send("Trailer not found");
+          const movie = findRes.data.movie_results[0];
+          const tv = findRes.data.tv_results[0];
+
+          if (!movie && !tv) return res.status(404).json({ message: "Detail tidak ditemukan" });
+
+          const type = movie ? "movie" : "tv";
+          const tmdbId = movie ? movie.id : tv.id;
+
+          // 2. Ambil detail dalam Bahasa Indonesia
+          const detailUrl = `https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${tmdbApi}&append_to_response=videos&language=id-ID`;
+          const detailRes = await axios.get(detailUrl);
+          let data = detailRes.data;
+
+          // 3. Fallback: Jika sinopsis Indonesia kosong, ambil versi Inggris
+          if (!data.overview) {
+               const detailEnRes = await axios.get(`https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${tmdbApi}&language=en-US`);
+               data.overview = detailEnRes.data.overview;
           }
 
-          // Simpan hasil ke cache sebelum dikirim
-          trailerCache[title] = response.data;
+          // 4. Fallback Trailer: Jika trailer versi ID tidak ada, ambil versi Global
+          if (!data.videos || data.videos.results.length === 0) {
+               const videoEnRes = await axios.get(`https://api.themoviedb.org/3/${type}/${tmdbId}/videos?api_key=${tmdbApi}&language=en-US`);
+               data.videos = { results: videoEnRes.data.results };
+          }
 
-          res.json(response.data);
+          data.media_type = type;
+          res.json(data);
      } catch (error) {
-          res.status(500).send("Error fetching trailer");
+          res.status(500).send("TMDB API Error");
      }
 });
-app.listen(port, () => {
-     console.log(`Server is running on http://localhost:${port}`);
-});
-module.exports = app;
+
+app.listen(port, () => console.log(`Server running at http://localhost:${port}`));

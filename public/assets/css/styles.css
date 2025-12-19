@@ -1,120 +1,186 @@
+:root {
+     --primary: #3498db;
+     --dark-bg: #0f171e;
+     --card-bg: #1a242f;
+     --text-light: #ffffff;
+     --text-muted: #95a5a6;
+}
+
 body {
-     font-family: sans-serif;
+     font-family: "Inter", sans-serif;
      margin: 0;
-     padding: 0;
-     background-color: #f4f4f4;
-     color: #333;
+     background-color: var(--dark-bg);
+     color: var(--text-light);
 }
 
 header {
-     text-align: center;
-     padding: 20px;
-     background-image: url("/assets/img/bg.jpg");
-     background-repeat: no-repeat;
+     height: 60vh;
+     background: linear-gradient(rgba(0, 0, 0, 0.6), var(--dark-bg)), url("/assets/img/bg.jpg");
      background-size: cover;
-     color: white;
+     background-position: center;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     text-align: center;
 }
+
+.overlay h1 {
+     font-size: 3.5rem;
+     margin-bottom: 10px;
+     letter-spacing: -1px;
+}
+
 .pencarian {
      display: flex;
+     gap: 0; /* Membuat input dan button menyatu */
+     margin-top: 30px;
      justify-content: center;
-     align-items: center;
-     margin: 20px 0;
-     gap: 10px;
 }
 
 #search {
-     width: 80%;
-     max-width: 400px;
-     padding: 10px;
-     display: block;
-     border: 1px solid #ccc;
-     border-radius: 4px;
-     font-size: 16px;
+     width: 400px;
+     padding: 15px 25px;
+     border: none;
+     border-radius: 30px 0 0 30px;
+     font-size: 1rem;
+     outline: none;
 }
 
-#pagination-container {
-     display: flex;
-     justify-content: center;
-     text-align: center;
-     margin: 20px 0;
-}
-.disable {
-     background-color: #95a5a6;
-     cursor: not-allowed;
-     margin: 0 5px;
-     padding: 8px 12px;
-     font-size: 14px;
-     border: none;
-     border-radius: 4px;
-}
-.pagination-btn {
-     margin: 0 5px;
-     padding: 8px 12px;
-     font-size: 14px;
-     border: none;
-     border-radius: 4px;
-     background-color: #3498db;
-     color: white;
-     cursor: pointer;
-}
-.active {
-     font-weight: bold;
-     background-color: rgb(95, 95, 95);
-     cursor: default;
-}
 #cari {
-     display: block;
-     padding: 10px 30px;
-     font-size: 16px;
-     background-color: #2980b9;
-     color: white;
+     padding: 15px 30px;
      border: none;
-     border-radius: 4px;
+     border-radius: 0 30px 30px 0;
+     background-color: var(--primary);
+     color: white;
+     font-weight: bold;
      cursor: pointer;
+     transition: 0.3s;
 }
 
-#result {
-     text-align: center;
-     font-size: 14pt;
-     margin-bottom: 10px;
+#cari:hover {
+     background-color: #2980b9;
 }
 
-#container {
-     max-width: 800px;
-     margin: 0 auto;
-     padding: 20px;
-}
+/* Grid Film */
 .daftar-film {
      display: grid;
-     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-     gap: 20px;
-     padding: 20px;
-     max-width: 1200px;
-     margin: 0 auto;
+     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+     gap: 25px;
+     padding: 40px 5%;
 }
 
 .film-card {
-     background-color: white;
-     border-radius: 8px;
-     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+     background-color: var(--card-bg);
+     border-radius: 12px;
      overflow: hidden;
-     transition: transform 0.2s;
-     cursor: pointer;
+     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+     position: relative;
+     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .film-card:hover {
-     transform: translateY(-5px);
+     transform: scale(1.05);
+     z-index: 2;
+     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
 }
 
 .film-card img {
      width: 100%;
+     aspect-ratio: 2/3;
      object-fit: cover;
 }
+
 .film-info {
-     font-size: 8pt;
-     padding: 10px;
+     padding: 15px;
 }
-.film-card a {
-     text-decoration: none;
-     color: #333;
+
+.film-info h3 {
+     font-size: 0.95rem;
+     margin: 0;
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+}
+
+.film-info p {
+     font-size: 0.8rem;
+     color: var(--text-muted);
+     margin-top: 5px;
+}
+
+/* Pagination */
+#pagination-container {
+     padding: 40px 0;
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     gap: 10px;
+}
+
+.pagination-btn {
+     background: var(--card-bg);
+     color: white;
+     border: 1px solid #333;
+     padding: 10px 20px;
+     border-radius: 5px;
+     cursor: pointer;
+}
+
+.pagination-btn:disabled {
+     opacity: 0.3;
+     cursor: not-allowed;
+}
+
+.pagination-btn.active {
+     background: var(--primary);
+     border-color: var(--primary);
+}
+
+
+/* Animasi berdenyut */
+@keyframes skeleton-loading {
+    0% { background-color: #1a242f; }
+    50% { background-color: #2c3e3f; }
+    100% { background-color: #1a242f; }
+}
+
+.skeleton-card {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 350px; /* Samakan dengan tinggi kartu asli */
+    display: flex;
+    flex-direction: column;
+}
+
+.skeleton-img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    animation: skeleton-loading 1.5s infinite linear;
+}
+
+.skeleton-text {
+    height: 15px;
+    margin: 15px;
+    border-radius: 4px;
+    animation: skeleton-loading 1.5s infinite linear;
+}
+
+.skeleton-text.short {
+    width: 60%;
+    margin-top: 0;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+     .overlay h1 {
+          font-size: 2rem;
+     }
+     #search {
+          width: 200px;
+     }
+     .daftar-film {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 15px;
+     }
 }

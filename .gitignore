@@ -1,0 +1,16 @@
+# Folder dependensi
+node_modules/
+
+# File rahasia (API Keys)
+.env
+
+# File log
+npm-debug.log*
+
+# Folder build (jika ada)
+dist/
+build/
+
+# File sistem
+.DS_Store
+Thumbs.db

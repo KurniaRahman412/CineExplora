@@ -1,103 +1,63 @@
-const render = `<div id="hero">
-            <img id="poster" src="" alt="Poster">
-            <div id="info">
-                <h3>Judul Film (tahun)</h3>
-                <p id="genre">Action, Drama</p> 
-                <p id="rate">7.5 / 10</p>
-            </div>
-        </div>
-        <hr> 
-        <div id="detail">
-            <h4>Plot</h4>
-            <p id="plot">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Magni autem et minus?</p>
-            <h4>Director</h4>
-            <p id="director">James</p>
-            <h4>Actors</h4>
-            <p id="actors">
-                Chris Pratt, Zoe Saldaña, Dave Bautista
-            </p>
-            <h4>Country</h4>
-            <p id="country">United States</p>
-        </div>`;
-
-const trailer = `<iframe id="youtubePlayer" src="" frameborder="0" allowfullscreen></iframe>`;
-
 const container = document.getElementById("container");
 const trailerContainer = document.getElementById("trailer-container");
-const urlParams = new URLSearchParams(window.location.search);
-const imdbID = urlParams.get("imdbID");
-const title = urlParams.get("title");
+const imdbID = new URLSearchParams(window.location.search).get("imdbID");
 
+/**
+ * Mengambil detail dari endpoint TMDB
+ */
 async function fetchFilmDetail() {
      try {
-          const response = await fetch(`/detail/${imdbID}`);
-          if (!response.ok) {
-               throw new Error("Gagal memuat detail film");
-          }
+          const response = await fetch(`/detail-tmdb/${imdbID}`);
+          if (!response.ok) throw new Error("Gagal memuat detail film");
+
           const film = await response.json();
-          renderFilmDetail(film);
+          renderTMDBDetail(film);
+
+          // Cari video bertipe Trailer
+          const trailer = film.videos.results.find((v) => v.type === "Trailer" && v.site === "YouTube");
+          if (trailer) {
+               displayTrailer(trailer.key);
+          } else {
+               trailerContainer.innerHTML = `<div class="no-trailer">Trailer tidak tersedia</div>`;
+          }
      } catch (error) {
-          container.innerHTML = `<p class="error">Error: ${error.message}</p>`;
-     }
-}
-function renderFilmDetail(film) {
-     container.innerHTML = render;
-     document.getElementById("poster").src = film.Poster;
-     document.getElementById("poster").alt = `${film.Title} Poster`;
-     document.querySelector("#info h3").textContent = `${film.Title} (${film.Year})`;
-     document.getElementById("genre").textContent = film.Genre;
-     document.getElementById("rate").textContent = `${film.imdbRating} / 10`;
-     document.getElementById("plot").textContent = film.Plot;
-     document.getElementById("director").textContent = film.Director;
-     document.getElementById("actors").textContent = film.Actors;
-     document.getElementById("country").textContent = film.Country;
-}
-
-async function fetchFilmTrailer() {
-     const movieTitle = new URLSearchParams(window.location.search).get("title");
-     if (!movieTitle) return;
-
-     // Cek LocalStorage
-     const cachedId = localStorage.getItem(`trailer_${movieTitle}`);
-     if (cachedId) {
-          console.log("Mengambil trailer dari LocalStorage");
-          return displayTrailer(cachedId);
-     }
-
-     try {
-          const response = await fetch(`/trailer/${encodeURIComponent(movieTitle)}`);
-          const data = await response.json();
-          const videoId = data.items[0].id.videoId;
-
-          // Simpan ke LocalStorage
-          localStorage.setItem(`trailer_${movieTitle}`, videoId);
-
-          displayTrailer(videoId);
-     } catch (error) {
-          console.error(error);
+          container.innerHTML = `<p class="error">${error.message}</p>`;
      }
 }
 
-function displayTrailer(videoId) {
-     const trailerContainer = document.getElementById("trailer-container");
-     // Memasukkan iframe YouTube ke dalam container
+function renderTMDBDetail(film) {
+     const imgBase = "https://image.tmdb.org/t/p/";
+     const title = film.title || film.name;
+     const date = (film.release_date || film.first_air_date || "N/A").split("-")[0];
+
+     container.innerHTML = `
+        <div id="hero" style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('${imgBase}original${film.backdrop_path}')">
+            <img id="poster" src="${imgBase}w500${film.poster_path}" alt="${title}">
+            <div id="info">
+                <h2>${title} (${date})</h2>
+                <p id="genre">${film.genres.map((g) => g.name).join(", ")}</p> 
+                <p id="rate">⭐ ${film.vote_average.toFixed(1)} / 10</p>
+                <p style="font-style: italic; color: #ccc;">${film.tagline ? `"${film.tagline}"` : ""}</p>
+            </div>
+        </div>
+        <div id="detail">
+            <h4>Sinopsis</h4>
+            <p id="plot">${film.overview || "Sinopsis tidak tersedia."}</p>
+            <div class="meta-grid">
+                <div><strong>Tipe:</strong> ${film.media_type === "tv" ? "Serial TV" : "Film"}</div>
+                <div><strong>Status:</strong> ${film.status}</div>
+                ${film.media_type === "tv" ? `<div><strong>Episode:</strong> ${film.number_of_episodes} eps (${film.number_of_seasons} Season)</div>` : `<div><strong>Budget:</strong> $${film.budget.toLocaleString()}</div>`}
+                <div><strong>Popularitas:</strong> ${film.popularity.toFixed(0)}</div>
+            </div>
+        </div>`;
+}
+
+function displayTrailer(key) {
      trailerContainer.innerHTML = `
-        <iframe 
-            width="100%" 
-            height="400" 
-            src="https://www.youtube.com/embed/${videoId}" 
-            frameborder="0" 
-            allowfullscreen>
-        </iframe>
-    `;
+        <div class="video-wrapper">
+            <iframe width="100%" height="450" src="https://www.youtube.com/embed/${key}?rel=0" frameborder="0" allowfullscreen></iframe>
+        </div>`;
 }
-// Panggil fungsi untuk mengambil dan menampilkan detail film
-fetchFilmTrailer();
-fetchFilmDetail();
 
-// Event listener untuk tombol kembali
-document.querySelector("#back").addEventListener("click", () => {
-     window.location.href = "index.html";
-     // Karena kita pakai sessionStorage di index.html,
-     // saat pindah ke index.html, script akan otomatis membaca pencarian terakhir.
-});
+fetchFilmDetail();
+document.getElementById("back").onclick = () => (window.location.href = "index.html");

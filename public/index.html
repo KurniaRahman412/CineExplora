@@ -8,26 +8,29 @@
      </head>
      <body>
           <header>
-               <h1>Daftar Film</h1>
-               <p>Data dari OMDB API</p>
-          </header>
-          <div class="pencarian">
-               <input type="text" name="search" id="search" placeholder="Cari film..." />
-               <button id="cari">Cari</button>
-          </div>
-          <div id="result">
-               <!-- Total hasil pencarian akan ditampilkan di sini -->
-          </div>
-          <div id="pagination-container">
-               <button class="pagination-btn disable" id="previous-btn" >Kembali</button>
-               <div id="pagination-number">
-                    <!-- Kontrol pagination akan dimuat di sini -->
+               <div class="overlay">
+                    <h1>CineExplora</h1>
+                    <p>Temukan jutaan film dan acara TV terbaik</p>
+                    <div class="pencarian">
+                         <input type="text" id="search" placeholder="Ketik judul film favoritmu..." />
+                         <button id="cari">Cari</button>
+                    </div>
                </div>
-               <button class="pagination-btn disable" id="next-btn">Selanjutnya</button>
-          </div>
-          <div id="container" class="daftar-film">
-               <!-- Kartu film akan dimuat di sini -->
-          </div>
+          </header>
+
+          <main>
+               <div id="result-info">
+                    <span id="result-count"></span>
+               </div>
+
+               <div id="container" class="daftar-film"></div>
+
+               <div id="pagination-container">
+                    <button class="pagination-btn" id="previous-btn">← Kembali</button>
+                    <div id="pagination-number"></div>
+                    <button class="pagination-btn" id="next-btn">Selanjutnya →</button>
+               </div>
+          </main>
           <script src="assets/js/script.js"></script>
      </body>
 </html>
