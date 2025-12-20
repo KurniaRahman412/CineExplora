@@ -111,3 +111,13 @@ app.get("/detail-tmdb/:imdbID", async (req, res) => {
 });
 
 app.listen(port, () => console.log(`Server running at http://localhost:${port}`));
+
+// Bagian bawah server.js
+if (process.env.NODE_ENV !== "production") {
+     app.listen(port, () => {
+          console.log(`Server running on http://localhost:${port}`);
+     });
+}
+
+// WAJIB ADA untuk Vercel
+module.exports = app;
