@@ -1,27 +1,8 @@
 {
-     "version": 2,
-     "builds": [
-          {
-               "src": "server.js",
-               "use": "@vercel/node"
-          }
-     ],
-     "routes": [
-          {
-               "src": "/film",
-               "dest": "server.js"
-          },
-          {
-               "src": "/search",
-               "dest": "server.js"
-          },
-          {
-               "src": "/detail-tmdb/(.*)",
-               "dest": "server.js"
-          },
-          {
-               "src": "/(.*)",
-               "dest": "/$1"
-          }
+     "rewrites": [
+          { "source": "/film", "destination": "server.js" },
+          { "source": "/search", "destination": "server.js" },
+          { "source": "/detail-tmdb/:path*", "destination": "server.js" },
+          { "source": "/(.*)", "destination": "/public/$1" }
      ]
 }
