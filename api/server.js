@@ -16,7 +16,7 @@ app.use(express.static("public")); // Folder untuk file statis (html, css, js)
  * Endpoint Utama: Mengambil film default (Harry Potter)
  * Menggabungkan 3 halaman OMDB (30 film) untuk satu kali load di frontend
  */
-app.get("/film", async (req, res) => {
+app.get("/api/film", async (req, res) => {
      const page = parseInt(req.query.page) || 1;
      const p1 = page * 3 - 2;
      const p2 = page * 3 - 1;
@@ -40,7 +40,7 @@ app.get("/film", async (req, res) => {
 /**
  * Endpoint Search: Mencari film berdasarkan judul dari input user
  */
-app.get("/search", async (req, res) => {
+app.get("/api/search", async (req, res) => {
      const { title } = req.query;
      const page = parseInt(req.query.page) || 1;
      const p1 = page * 3 - 2;
@@ -68,7 +68,7 @@ app.get("/search", async (req, res) => {
  * Endpoint Detail TMDB: Mengambil data lengkap (Sinopsis ID/EN & Trailer)
  * Menggunakan ID IMDb untuk mencari data di database TMDB
  */
-app.get("/detail-tmdb/:imdbID", async (req, res) => {
+app.get("/api/detail-tmdb/:imdbID", async (req, res) => {
      const { imdbID } = req.params;
 
      try {
