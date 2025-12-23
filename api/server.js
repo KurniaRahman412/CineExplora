@@ -5,7 +5,6 @@ const path = require("path");
 
 dotenv.config(); // Memuat variabel lingkungan dari file .env
 const app = express();
-const port = 3000;
 
 // Konfigurasi API Keys dari .env
 const omdbApi = process.env.OMDB_KEY;
@@ -114,6 +113,7 @@ app.listen(port, () => console.log(`Server running at http://localhost:${port}`)
 
 // Bagian bawah server.js
 if (process.env.NODE_ENV !== "production") {
+     const port = process.env.PORT || 3000;
      app.listen(port, () => {
           console.log(`Server running on http://localhost:${port}`);
      });

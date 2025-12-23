@@ -1,8 +1,13 @@
 {
+     "version": 2,
      "rewrites": [
-          { "source": "/film", "destination": "server.js" },
-          { "source": "/search", "destination": "server.js" },
-          { "source": "/detail-tmdb/:path*", "destination": "server.js" },
-          { "source": "/(.*)", "destination": "/public/$1" }
+          {
+               "source": "/api/(.*)",
+               "destination": "/api/server.js"
+          },
+          {
+               "source": "/(.*)",
+               "destination": "/public/$1"
+          }
      ]
 }
