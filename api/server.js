@@ -1,7 +1,6 @@
 const express = require("express");
 const axios = require("axios");
 const dotenv = require("dotenv");
-const path = require("path");
 
 dotenv.config(); // Memuat variabel lingkungan dari file .env
 const app = express();
