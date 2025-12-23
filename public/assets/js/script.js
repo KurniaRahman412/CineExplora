@@ -16,7 +16,7 @@ async function loadData(page, query = "") {
      sessionStorage.setItem("lastSearch", query);
      sessionStorage.setItem("lastPage", page);
 
-     const url = query ? `/search?title=${encodeURIComponent(query)}&page=${page}` : `/film?page=${page}`;
+     const url = query ? `/api/search?title=${encodeURIComponent(query)}&page=${page}` : `/film?page=${page}`;
 
      try {
           showSkeleton(); // Tampilkan loading state

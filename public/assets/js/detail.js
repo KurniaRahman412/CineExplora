@@ -7,7 +7,7 @@ const imdbID = new URLSearchParams(window.location.search).get("imdbID");
  */
 async function fetchFilmDetail() {
      try {
-          const response = await fetch(`/detail-tmdb/${imdbID}`);
+          const response = await fetch(`/api/detail-tmdb/${imdbID}`);
           if (!response.ok) throw new Error("Gagal memuat detail film");
 
           const film = await response.json();

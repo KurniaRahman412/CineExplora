@@ -1,15 +1,10 @@
 {
      "name": "tugas-akhir",
      "version": "1.0.0",
-     "main": "server.js",
+     "main": "api/server.js",
      "scripts": {
-          "test": "echo \"Error: no test specified\" && exit 1",
-          "start": "node server.js"
+          "build": "echo 'build complete'"
      },
-     "keywords": [],
-     "author": "",
-     "license": "ISC",
-     "description": "",
      "dependencies": {
           "axios": "^1.13.2",
           "dotenv": "^17.2.3",
