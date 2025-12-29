@@ -15,18 +15,21 @@ app.use(express.static("public"));
  * Endpoint Utama & Search
  */
 app.get("/api/movies", async (req, res) => {
-    const { title, page = 1 } = req.query;
+    const { title, page = 1, category = 'popular' } = req.query;
+    
     try {
         let url;
         if (title) {
-            // Jika user sedang mencari sesuatu
+            // Jika ada pencarian judul
             url = `${TMDB_BASE_URL}/search/multi?api_key=${tmdbApi}&query=${encodeURIComponent(title)}&page=${page}&language=id-ID`;
         } else {
-            // TAMPILAN AWAL: Mengambil film yang sedang populer saat ini
-            url = `${TMDB_BASE_URL}/movie/popular?api_key=${tmdbApi}&page=${page}&language=id-ID`;
+            // Jika tidak ada pencarian, gunakan kategori (popular, top_rated, atau now_playing)
+            url = `${TMDB_BASE_URL}/movie/${category}?api_key=${tmdbApi}&page=${page}&language=id-ID`;
         }
 
         const response = await axios.get(url);
+        
+        // Pemetaan data agar sesuai dengan variabel yang digunakan di frontend
         const results = response.data.results.map(item => ({
             imdbID: item.id, 
             Title: item.title || item.name,

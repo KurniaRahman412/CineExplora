@@ -136,39 +136,71 @@ header {
      border-color: var(--primary);
 }
 
+/* Filter */
+.filter-container {
+     display: flex;
+     justify-content: center;
+     gap: 10px;
+     margin: 20px 0;
+}
+
+.filter-btn {
+     padding: 10px 20px;
+     border: none;
+     border-radius: 20px;
+     background: #333;
+     color: white;
+     cursor: pointer;
+     transition: 0.3s;
+}
+
+.filter-btn.active {
+     background: #e50914; /* Warna merah ala Netflix */
+     font-weight: bold;
+}
+
+.filter-btn:hover {
+     background: #555;
+}
 
 /* Animasi berdenyut */
 @keyframes skeleton-loading {
-    0% { background-color: #1a242f; }
-    50% { background-color: #2c3e3f; }
-    100% { background-color: #1a242f; }
+     0% {
+          background-color: #1a242f;
+     }
+     50% {
+          background-color: #2c3e3f;
+     }
+     100% {
+          background-color: #1a242f;
+     }
 }
 
 .skeleton-card {
-    background-color: var(--card-bg);
-    border-radius: 12px;
-    overflow: hidden;
-    height: 350px; /* Samakan dengan tinggi kartu asli */
-    display: flex;
-    flex-direction: column;
+     background-color: var(--card-bg);
+     border-radius: 12px;
+     overflow: hidden;
+     height: 350px; /* Samakan dengan tinggi kartu asli */
+     display: flex;
+     flex-direction: column;
 }
 
 .skeleton-img {
-    width: 100%;
-    aspect-ratio: 2/3;
-    animation: skeleton-loading 1.5s infinite linear;
+     width: 100%;
+     aspect-ratio: 2/3;
+     animation: skeleton-loading 1.5s infinite linear;
 }
 
 .skeleton-text {
-    height: 15px;
-    margin: 15px;
-    border-radius: 4px;
-    animation: skeleton-loading 1.5s infinite linear;
+     height: 15px;
+     margin: 15px;
+     border-radius: 4px;
+     animation: skeleton-loading 1.5s infinite linear;
 }
 
 .skeleton-text.short {
-    width: 60%;
-    margin-top: 0;
+     width: 60%;
+     margin-top: 0;
 }
 
 /* Responsive */
