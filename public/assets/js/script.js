@@ -5,46 +5,46 @@ const searchInput = document.getElementById("search");
 let currentSearch = "";
 let currentPage = 1;
 
-/**
- * Fungsi Utama: Mengambil data dari server dan memicu render UI
- */
+// ... (bagian atas tetap sama)
+
 async function loadData(page, query = "") {
      currentPage = page;
      currentSearch = query;
 
-     // Simpan status pencarian ke session agar tidak hilang saat di-refresh atau kembali dari detail
      sessionStorage.setItem("lastSearch", query);
      sessionStorage.setItem("lastPage", page);
 
-     const url = query ? `/api/search?title=${encodeURIComponent(query)}&page=${page}` : `/api/film?page=${page}`;
+     // Endpoint baru yang lebih fleksibel
+     const url = `/api/movies?title=${encodeURIComponent(query)}&page=${page}`;
 
      try {
-          showSkeleton(); // Tampilkan loading state
+          showSkeleton();
           const response = await fetch(url);
           if (!response.ok) throw new Error("Film tidak ditemukan");
 
           const data = await response.json();
 
+          // TMDB memberikan 20 hasil per halaman secara default
           renderFilm(data.movies, data.totalResults, page);
-          renderPagination(Math.ceil(data.totalResults / 30), page);
+          renderPagination(Math.ceil(data.totalResults / 20), page);
      } catch (error) {
           container.innerHTML = `<p class="error">${error.message}</p>`;
      }
 }
 
-/**
- * Merender daftar film ke dalam kartu-kartu HTML
- */
 function renderFilm(movies, totalResults, page) {
      const resultCount = document.getElementById("result-count");
-     resultCount.innerHTML = `Hasil untuk: <strong>"${currentSearch || "Harry"}"</strong> (${totalResults} film)`;
+     // Jika tidak ada pencarian, tampilkan teks "Film Populer"
+     const label = currentSearch ? `Hasil untuk: "${currentSearch}"` : "Film Populer Hari Ini";
+     resultCount.innerHTML = `<strong>${label}</strong> (${totalResults.toLocaleString()} film)`;
 
-     container.innerHTML = ""; // Hapus skeleton
+     container.innerHTML = "";
      movies.forEach((film) => {
           const card = document.createElement("div");
           card.className = "film-card";
+          // Kirimkan ID dan Type agar detail.js tahu apa yang harus dicari
           card.innerHTML = `
-            <a href='detail.html?imdbID=${film.imdbID}'>
+            <a href='detail.html?id=${film.imdbID}&type=${film.Type}'>
                 <img src="${film.Poster !== "N/A" ? film.Poster : "https://via.placeholder.com/300x450"}" alt="${film.Title}" loading="lazy">
                 <div class="film-info">
                     <h3>${film.Title}</h3>

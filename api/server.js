@@ -5,116 +5,80 @@ const dotenv = require("dotenv");
 dotenv.config();
 const app = express();
 
-// Konfigurasi API Keys dari .env
-const omdbApi = process.env.OMDB_KEY;
 const tmdbApi = process.env.TMDB_KEY;
+const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 
 app.use(express.json());
-
-// PENTING: Di Vercel, folder public biasanya dilayani otomatis oleh vercel.json.
-// Jika ingin tetap menggunakan express.static, pastikan foldernya ada.
 app.use(express.static("public"));
 
 /**
- * Endpoint Utama: Mengambil film default (Harry Potter)
+ * Endpoint Utama & Search
  */
-app.get("/api/film", async (req, res) => {
-     const page = parseInt(req.query.page) || 1;
-     const p1 = page * 3 - 2;
-     const p2 = page * 3 - 1;
-     const p3 = page * 3;
-     const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=Harry`;
+app.get("/api/movies", async (req, res) => {
+    const { title, page = 1 } = req.query;
+    try {
+        let url;
+        if (title) {
+            // Jika user sedang mencari sesuatu
+            url = `${TMDB_BASE_URL}/search/multi?api_key=${tmdbApi}&query=${encodeURIComponent(title)}&page=${page}&language=id-ID`;
+        } else {
+            // TAMPILAN AWAL: Mengambil film yang sedang populer saat ini
+            url = `${TMDB_BASE_URL}/movie/popular?api_key=${tmdbApi}&page=${page}&language=id-ID`;
+        }
 
-     try {
-          const [res1, res2, res3] = await Promise.all([axios.get(`${baseUrl}&page=${p1}`), axios.get(`${baseUrl}&page=${p2}`), axios.get(`${baseUrl}&page=${p3}`)]);
+        const response = await axios.get(url);
+        const results = response.data.results.map(item => ({
+            imdbID: item.id, 
+            Title: item.title || item.name,
+            Year: (item.release_date || item.first_air_date || "").split("-")[0],
+            Poster: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "N/A",
+            Type: item.media_type || (item.title ? "movie" : "tv")
+        }));
 
-          const allMovies = [...(res1.data.Search || []), ...(res2.data.Search || []), ...(res3.data.Search || [])];
-
-          res.json({
-               movies: allMovies,
-               totalResults: res1.data.totalResults || 0,
-          });
-     } catch (error) {
-          res.status(500).send("Error fetching movie data");
-     }
+        res.json({
+            movies: results,
+            totalResults: response.data.total_results
+        });
+    } catch (error) {
+        res.status(500).json({ error: "TMDB API Error" });
+    }
 });
 
 /**
- * Endpoint Search: Mencari film berdasarkan judul
+ * Endpoint Detail dengan Smart Fallback untuk Trailer & Sinopsis
  */
-app.get("/api/search", async (req, res) => {
-     const { title } = req.query;
-     const page = parseInt(req.query.page) || 1;
-     const p1 = page * 3 - 2;
-     const p2 = page * 3 - 1;
-     const p3 = page * 3;
+app.get("/api/detail-tmdb/:id", async (req, res) => {
+    const { id } = req.params;
+    const type = req.query.type || "movie";
 
-     try {
-          const baseUrl = `http://www.omdbapi.com/?apikey=${omdbApi}&s=${encodeURIComponent(title)}`;
-          const [res1, res2, res3] = await Promise.all([axios.get(`${baseUrl}&page=${p1}`), axios.get(`${baseUrl}&page=${p2}`), axios.get(`${baseUrl}&page=${p3}`)]);
+    try {
+        // 1. Ambil detail utama (ID-ID)
+        const detailUrl = `${TMDB_BASE_URL}/${type}/${id}?api_key=${tmdbApi}&append_to_response=videos&language=id-ID`;
+        let response = await axios.get(detailUrl);
+        let data = response.data;
 
-          const allMovies = [...(res1.data.Search || []), ...(res2.data.Search || []), ...(res3.data.Search || [])];
+        // 2. Fallback Sinopsis: Jika kosong, ambil versi EN
+        if (!data.overview) {
+            const enRes = await axios.get(`${TMDB_BASE_URL}/${type}/${id}?api_key=${tmdbApi}&language=en-US`);
+            data.overview = enRes.data.overview;
+        }
 
-          if (allMovies.length === 0) return res.status(404).json({ message: "No movies found" });
+        // 3. Fallback Video: Jika daftar video kosong di ID-ID, ambil dari EN-US
+        if (!data.videos || data.videos.results.length === 0) {
+            const videoEnRes = await axios.get(`${TMDB_BASE_URL}/${type}/${id}/videos?api_key=${tmdbApi}&language=en-US`);
+            data.videos = { results: videoEnRes.data.results };
+        }
 
-          res.json({
-               movies: allMovies,
-               totalResults: res1.data.totalResults || "0",
-          });
-     } catch (error) {
-          res.status(500).send("Error fetching search data");
-     }
+        data.media_type = type;
+        res.json(data);
+    } catch (error) {
+        res.status(500).send("Gagal mengambil detail dari TMDB");
+    }
 });
 
-/**
- * Endpoint Detail TMDB
- */
-app.get("/api/detail-tmdb/:imdbID", async (req, res) => {
-     const { imdbID } = req.params;
-
-     try {
-          const findUrl = `https://api.themoviedb.org/3/find/${imdbID}?api_key=${tmdbApi}&external_source=imdb_id&language=id-ID`;
-          const findRes = await axios.get(findUrl);
-
-          const movie = findRes.data.movie_results[0];
-          const tv = findRes.data.tv_results[0];
-
-          if (!movie && !tv) return res.status(404).json({ message: "Detail tidak ditemukan" });
-
-          const type = movie ? "movie" : "tv";
-          const tmdbId = movie ? movie.id : tv.id;
-
-          const detailUrl = `https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${tmdbApi}&append_to_response=videos&language=id-ID`;
-          const detailRes = await axios.get(detailUrl);
-          let data = detailRes.data;
-
-          if (!data.overview) {
-               const detailEnRes = await axios.get(`https://api.themoviedb.org/3/${type}/${tmdbId}?api_key=${tmdbApi}&language=en-US`);
-               data.overview = detailEnRes.data.overview;
-          }
-
-          if (!data.videos || data.videos.results.length === 0) {
-               const videoEnRes = await axios.get(`https://api.themoviedb.org/3/${type}/${tmdbId}/videos?api_key=${tmdbApi}&language=en-US`);
-               data.videos = { results: videoEnRes.data.results };
-          }
-
-          data.media_type = type;
-          res.json(data);
-     } catch (error) {
-          res.status(500).send("TMDB API Error");
-     }
-});
-
-// --- PERBAIKAN DI SINI ---
-
-// 1. Hapus baris app.listen yang ada di tengah tadi.
-// 2. Gunakan logika ini hanya untuk local development.
 if (process.env.NODE_ENV !== "production") {
-     const PORT = process.env.PORT || 3000;
-     app.listen(PORT, () => {
-          console.log(`Server running on http://localhost:${PORT}`);
-     });
+    const PORT = 3000;
+    app.listen(PORT, () => console.log(`Server berjalan di http://localhost:${PORT}`));
 }
 
-// 3. Ekspor aplikasi untuk Vercel.
 module.exports = app;
