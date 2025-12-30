@@ -7,27 +7,27 @@ let currentPage = 1;
 let currentCategory = "popular"; // Default kategori
 
 async function loadData(page, query = "", category = "popular") {
+     // Update variabel global agar fungsi lain (seperti renderFilm) tahu status terbaru
      currentPage = page;
      currentSearch = query;
      currentCategory = category;
 
+     // Simpan ke sessionStorage (Gunakan nama kunci yang konsisten)
      sessionStorage.setItem("lastSearch", query);
-     sessionStorage.setItem("lastPage", page);
      sessionStorage.setItem("lastCategory", category);
+     sessionStorage.setItem("lastPage", page);
 
-     // Kirim kategori ke server jika tidak ada query pencarian
      const url = `/api/movies?title=${encodeURIComponent(query)}&page=${page}&category=${category}`;
 
      try {
           showSkeleton();
           const response = await fetch(url);
-          if (!response.ok) throw new Error("Film tidak ditemukan");
-
           const data = await response.json();
+
           renderFilm(data.movies, data.totalResults, page);
           renderPagination(Math.ceil(data.totalResults / 20), page);
      } catch (error) {
-          container.innerHTML = `<p class="error">${error.message}</p>`;
+          console.error("Error:", error);
      }
 }
 
@@ -102,32 +102,50 @@ function renderPagination(totalPage, page) {
      let endPage = Math.min(totalPage, page + 2);
 
      for (let i = startPage; i <= endPage; i++) {
-          paginationHTML += `<button class="pagination-btn ${i === page ? "active" : ""}" onclick="loadData(${i}, '${currentSearch}')">${i}</button>`;
+          // Tambahkan argumen ketiga yaitu currentCategory
+          paginationHTML += `<button class="pagination-btn ${i === page ? "active" : ""}" 
+                             onclick="loadData(${i}, '${currentSearch}', '${currentCategory}')">${i}</button>`;
      }
      document.getElementById("pagination-number").innerHTML = paginationHTML;
 
-     // Update status tombol prev/next
      document.getElementById("previous-btn").disabled = page === 1;
      document.getElementById("next-btn").disabled = page >= totalPage;
 }
-
-// Event Listeners
-tombolCari.onclick = () => loadData(1, searchInput.value.trim());
 
 searchInput.onkeypress = (e) => {
      if (e.key === "Enter") loadData(1, searchInput.value.trim());
 };
 
-document.getElementById("next-btn").onclick = () => loadData(currentPage + 1, currentSearch);
-document.getElementById("previous-btn").onclick = () => loadData(currentPage - 1, currentSearch);
+document.getElementById("next-btn").onclick = () => loadData(currentPage + 1, currentSearch, currentCategory);
+document.getElementById("previous-btn").onclick = () => loadData(currentPage - 1, currentSearch, currentCategory);
 
+tombolCari.onclick = () => {
+     const query = searchInput.value.trim();
+     loadData(1, query, ""); // Kosongkan kategori saat mencari judul
+};
 /**
  * Inisialisasi: Cek Session Storage atau load default
  */
 document.addEventListener("DOMContentLoaded", () => {
+     // Ambil data tersimpan
      const savedSearch = sessionStorage.getItem("lastSearch") || "";
      const savedPage = parseInt(sessionStorage.getItem("lastPage")) || 1;
-     loadData(savedPage, savedSearch);
+     const savedCategory = sessionStorage.getItem("lastCategory") || "popular";
+
+     // Kembalikan teks ke input search
+     searchInput.value = savedSearch;
+
+     // Set tombol filter aktif sesuai session
+     document.querySelectorAll(".filter-btn").forEach((btn) => {
+          if (btn.getAttribute("data-category") === savedCategory) {
+               btn.classList.add("active");
+          } else {
+               btn.classList.remove("active");
+          }
+     });
+
+     // Jalankan data terakhir
+     loadData(savedPage, savedSearch, savedCategory);
      searchInput.focus();
 });
 

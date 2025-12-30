@@ -35,7 +35,8 @@ function renderTMDBDetail(film) {
      const imgBase = "https://image.tmdb.org/t/p/";
      const title = film.title || film.name;
      const date = (film.release_date || film.first_air_date || "N/A").split("-")[0];
-
+     const genres = film.genres;
+     console.log(genres);
      container.innerHTML = `
         <div id="hero" style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('${imgBase}original${film.backdrop_path}')">
             <img id="poster" src="${film.poster_path ? imgBase + "w500" + film.poster_path : "https://via.placeholder.com/500x750"}" alt="${title}">
@@ -58,6 +59,7 @@ function renderTMDBDetail(film) {
                           : `<div><strong>Budget:</strong> ${film.budget ? "$" + film.budget.toLocaleString() : "N/A"}</div>`
                 }
                 <div><strong>Popularitas:</strong> ${film.popularity?.toFixed(0) || "0"}</div>
+                <div><strong>Genre:</strong> ${genres.map((g) => `${g.name}`).join(", ")}</div>
             </div>
         </div>`;
 }
