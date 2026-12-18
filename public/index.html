@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
      <head>
           <meta charset="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
           <title>CineExplora</title>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+          <link
+               href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+               rel="stylesheet"
+          />
           <link rel="stylesheet" href="assets/css/styles.css" />
      </head>
      <body>
@@ -11,23 +17,31 @@
                <div class="overlay">
                     <h1>CineExplora</h1>
                     <p>Temukan jutaan film dan acara TV terbaik</p>
-                    <div class="pencarian">
-                         <input type="text" id="search" placeholder="Ketik judul film favoritmu..." />
-                         <button id="cari">Cari</button>
-                    </div>
+                    <form id="search-form" class="pencarian" role="search">
+                         <input
+                              type="text"
+                              id="search"
+                              placeholder="Ketik judul film atau serial TV..."
+                              aria-label="Cari film atau serial TV"
+                         />
+                         <button type="submit" id="cari">Cari</button>
+                    </form>
                </div>
           </header>
 
           <main>
                <div class="filter-container">
-                    <button class="filter-btn active" data-category="popular">Populer</button>
-                    <button class="filter-btn" data-category="now_playing">Terbaru</button>
-                    <button class="filter-btn" data-category="top_rated">Rating Tertinggi</button>
+                    <button type="button" class="filter-btn active" data-category="popular">
+                         Populer
+                    </button>
+                    <button type="button" class="filter-btn" data-category="now_playing">
+                         Terbaru
+                    </button>
+                    <button type="button" class="filter-btn" data-category="top_rated">
+                         Rating Tertinggi
+                    </button>
                </div>
 
-               <div id="result-info">
-                    <span id="result-count"></span>
-               </div>
                <div id="result-info">
                     <span id="result-count"></span>
                </div>
@@ -35,9 +49,13 @@
                <div id="container" class="daftar-film"></div>
 
                <div id="pagination-container">
-                    <button class="pagination-btn" id="previous-btn">← Kembali</button>
+                    <button type="button" class="pagination-btn" id="previous-btn">
+                         ← Kembali
+                    </button>
                     <div id="pagination-number"></div>
-                    <button class="pagination-btn" id="next-btn">Selanjutnya →</button>
+                    <button type="button" class="pagination-btn" id="next-btn">
+                         Selanjutnya →
+                    </button>
                </div>
           </main>
           <script src="assets/js/script.js"></script>

@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const axios = require("axios");
 const dotenv = require("dotenv");
@@ -7,80 +8,190 @@ const app = express();
 
 const tmdbApi = process.env.TMDB_KEY;
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
+const MAX_TMDB_PAGES = 500;
+
+const ALLOWED_CATEGORIES = new Set(["popular", "now_playing", "top_rated"]);
+const ALLOWED_TYPES = new Set(["movie", "tv"]);
+
+const tmdbClient = axios.create({
+    baseURL: TMDB_BASE_URL,
+    timeout: 10000,
+    params: {
+        api_key: tmdbApi,
+    },
+});
 
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "..", "public")));
+
+function hasYouTubeVideo(videos) {
+    return (
+        Array.isArray(videos?.results) &&
+        videos.results.some((v) => v.site === "YouTube" && Boolean(v.key))
+    );
+}
 
 /**
- * Endpoint Utama & Search
+ * Endpoint Utama & Pencarian
  */
 app.get("/api/movies", async (req, res) => {
-    const { title, page = 1, category = 'popular' } = req.query;
-    
+    if (!tmdbApi) {
+        return res.status(500).json({ error: "TMDB_KEY belum dikonfigurasi di server." });
+    }
+
+    const rawTitle = typeof req.query.title === "string" ? req.query.title.trim() : "";
+    const rawCategory = typeof req.query.category === "string" ? req.query.category : "popular";
+    const parsedPage = Number.parseInt(req.query.page, 10);
+    const currentPage = Number.isFinite(parsedPage)
+        ? Math.min(Math.max(parsedPage, 1), MAX_TMDB_PAGES)
+        : 1;
+
     try {
-        let url;
-        if (title) {
-            // Jika ada pencarian judul
-            url = `${TMDB_BASE_URL}/search/multi?api_key=${tmdbApi}&query=${encodeURIComponent(title)}&page=${page}&language=id-ID`;
+        let response;
+
+        if (rawTitle) {
+            response = await tmdbClient.get("/search/multi", {
+                params: {
+                    query: rawTitle,
+                    page: currentPage,
+                    language: "id-ID",
+                    include_adult: false,
+                },
+            });
         } else {
-            // Jika tidak ada pencarian, gunakan kategori (popular, top_rated, atau now_playing)
-            url = `${TMDB_BASE_URL}/movie/${category}?api_key=${tmdbApi}&page=${page}&language=id-ID`;
+            const safeCategory = ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : "popular";
+            response = await tmdbClient.get(`/movie/${safeCategory}`, {
+                params: {
+                    page: currentPage,
+                    language: "id-ID",
+                },
+            });
         }
 
-        const response = await axios.get(url);
-        
-        // Pemetaan data agar sesuai dengan variabel yang digunakan di frontend
-        const results = response.data.results.map(item => ({
-            imdbID: item.id, 
-            Title: item.title || item.name,
-            Year: (item.release_date || item.first_air_date || "").split("-")[0],
-            Poster: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "N/A",
-            Type: item.media_type || (item.title ? "movie" : "tv")
-        }));
+        const rawResults = Array.isArray(response.data?.results) ? response.data.results : [];
 
-        res.json({
+        // Saring hasil "person" dari /search/multi agar tidak merusak halaman detail
+        const results = rawResults
+            .filter((item) => !rawTitle || item.media_type === "movie" || item.media_type === "tv")
+            .map((item) => {
+                const mediaType =
+                    item.media_type === "tv" || item.media_type === "movie"
+                        ? item.media_type
+                        : item.title
+                        ? "movie"
+                        : "tv";
+
+                return {
+                    id: item.id,
+                    title: item.title || item.name || "Tanpa Judul",
+                    year: (item.release_date || item.first_air_date || "").split("-")[0] || "",
+                    poster: item.poster_path
+                        ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+                        : null,
+                    type: mediaType,
+                };
+            });
+
+        const totalResults = Number(response.data?.total_results) || 0;
+        const totalPages = Math.min(Math.max(Number(response.data?.total_pages) || 1, 1), MAX_TMDB_PAGES);
+
+        return res.json({
             movies: results,
-            totalResults: response.data.total_results
+            page: currentPage,
+            totalResults,
+            totalPages,
         });
     } catch (error) {
-        res.status(500).json({ error: "TMDB API Error" });
+        const status = error.response?.status;
+        // Log hanya pesan & status agar api_key di config Axios tidak ikut tercetak
+        console.error(`[TMDB /api/movies] status=${status || "network"} message=${error.message}`);
+        return res.status(502).json({ error: "Gagal mengambil data film dari TMDB." });
     }
 });
 
 /**
- * Endpoint Detail dengan Smart Fallback untuk Trailer & Sinopsis
+ * Endpoint Detail dengan Smart Fallback (id-ID -> en-US) untuk Sinopsis & Trailer YouTube
  */
 app.get("/api/detail-tmdb/:id", async (req, res) => {
+    if (!tmdbApi) {
+        return res.status(500).json({ error: "TMDB_KEY belum dikonfigurasi di server." });
+    }
+
     const { id } = req.params;
-    const type = req.query.type || "movie";
+    const type = typeof req.query.type === "string" ? req.query.type : "movie";
+
+    if (!/^\d+$/.test(id)) {
+        return res.status(400).json({ error: "ID film tidak valid." });
+    }
+
+    if (!ALLOWED_TYPES.has(type)) {
+        return res.status(400).json({ error: "Tipe konten tidak valid." });
+    }
 
     try {
-        // 1. Ambil detail utama (ID-ID)
-        const detailUrl = `${TMDB_BASE_URL}/${type}/${id}?api_key=${tmdbApi}&append_to_response=videos&language=id-ID`;
-        let response = await axios.get(detailUrl);
-        let data = response.data;
+        const response = await tmdbClient.get(`/${type}/${id}`, {
+            params: {
+                language: "id-ID",
+                append_to_response: "videos",
+            },
+        });
+        const data = response.data;
 
-        // 2. Fallback Sinopsis: Jika kosong, ambil versi EN
-        if (!data.overview) {
-            const enRes = await axios.get(`${TMDB_BASE_URL}/${type}/${id}?api_key=${tmdbApi}&language=en-US`);
-            data.overview = enRes.data.overview;
-        }
+        const needsOverview = !data.overview || !data.overview.trim();
+        const needsVideos = !hasYouTubeVideo(data.videos);
 
-        // 3. Fallback Video: Jika daftar video kosong di ID-ID, ambil dari EN-US
-        if (!data.videos || data.videos.results.length === 0) {
-            const videoEnRes = await axios.get(`${TMDB_BASE_URL}/${type}/${id}/videos?api_key=${tmdbApi}&language=en-US`);
-            data.videos = { results: videoEnRes.data.results };
+        // Gabungkan fallback ke maksimal 1 request en-US tambahan
+        if (needsOverview || needsVideos) {
+            try {
+                const enParams = { language: "en-US" };
+                if (needsVideos) {
+                    enParams.append_to_response = "videos";
+                }
+
+                const enRes = await tmdbClient.get(`/${type}/${id}`, { params: enParams });
+                const enData = enRes.data;
+
+                if (needsOverview && enData.overview) {
+                    data.overview = enData.overview;
+                }
+                if (!data.tagline && enData.tagline) {
+                    data.tagline = enData.tagline;
+                }
+                if (needsVideos && Array.isArray(enData.videos?.results)) {
+                    const existingVideos = Array.isArray(data.videos?.results)
+                        ? data.videos.results
+                        : [];
+                    data.videos = { results: [...existingVideos, ...enData.videos.results] };
+                }
+            } catch (fallbackError) {
+                console.error(
+                    `[TMDB fallback en-US] ${type}/${id} message=${fallbackError.message}`
+                );
+            }
         }
 
         data.media_type = type;
-        res.json(data);
+        return res.json(data);
     } catch (error) {
-        res.status(500).send("Gagal mengambil detail dari TMDB");
+        const status = error.response?.status;
+        console.error(
+            `[TMDB /api/detail-tmdb] ${type}/${id} status=${status || "network"} message=${error.message}`
+        );
+
+        if (status === 404) {
+            return res.status(404).json({ error: "Film atau serial TV tidak ditemukan." });
+        }
+        return res.status(502).json({ error: "Gagal mengambil detail dari TMDB." });
     }
 });
 
+// Fallback seragam untuk endpoint API yang tidak ditemukan
+app.use("/api", (req, res) => {
+    res.status(404).json({ error: "Endpoint API tidak ditemukan." });
+});
+
 if (process.env.NODE_ENV !== "production") {
-    const PORT = 3000;
+    const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => console.log(`Server berjalan di http://localhost:${PORT}`));
 }
 
