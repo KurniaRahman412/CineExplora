@@ -88,6 +88,15 @@ app.get("/api/movies", async (req, res) => {
                     poster: item.poster_path
                         ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
                         : null,
+                    backdrop: item.backdrop_path
+                        ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}`
+                        : null,
+                    rating:
+                        typeof item.vote_average === "number" && item.vote_average > 0
+                            ? Number(item.vote_average.toFixed(1))
+                            : null,
+                    voteCount: Number(item.vote_count) || 0,
+                    overview: typeof item.overview === "string" ? item.overview.trim() : "",
                     type: mediaType,
                 };
             });
@@ -103,7 +112,6 @@ app.get("/api/movies", async (req, res) => {
         });
     } catch (error) {
         const status = error.response?.status;
-        // Log hanya pesan & status agar api_key di config Axios tidak ikut tercetak
         console.error(`[TMDB /api/movies] status=${status || "network"} message=${error.message}`);
         return res.status(502).json({ error: "Gagal mengambil data film dari TMDB." });
     }

@@ -3,22 +3,49 @@
      <head>
           <meta charset="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <title>Detail Film - CineExplora</title>
+          <title>Detail — CineExplora</title>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
           <link
-               href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+               href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
                rel="stylesheet"
           />
+          <link rel="stylesheet" href="assets/css/theme.css" />
           <link rel="stylesheet" href="assets/css/detail.css" />
      </head>
      <body>
-          <header>
-               <a id="back" href="index.html" aria-label="Kembali ke beranda">&#8592;</a>
-               <p id="header-title">Detail</p>
-          </header>
-          <div id="trailer-container"></div>
-          <div id="container"></div>
+          <nav class="navbar">
+               <div class="navbar-inner">
+                    <div class="nav-left">
+                         <a id="back" href="index.html" class="btn-ghost" aria-label="Kembali ke beranda">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                   <path d="M19 12H5M12 19l-7-7 7-7" />
+                              </svg>
+                              <span>Kembali</span>
+                         </a>
+                         <a href="index.html" class="brand nav-brand-compact" aria-label="Beranda CineExplora">
+                              <span class="brand-mark" aria-hidden="true">
+                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="4" width="20" height="16" rx="3" />
+                                        <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+                                   </svg>
+                              </span>
+                              <span>Cine<span class="brand-accent">Explora</span></span>
+                         </a>
+                    </div>
+                    <span id="header-title" class="nav-subtitle">Detail</span>
+               </div>
+          </nav>
+
+          <main id="detail-root"></main>
+
+          <footer class="site-footer">
+               <div class="footer-inner">
+                    <span><strong>CineExplora</strong> — Eksplorasi film &amp; serial TV dalam satu tempat.</span>
+                    <span>Data &amp; gambar bersumber dari TMDB API.</span>
+               </div>
+          </footer>
+
           <script src="assets/js/detail.js"></script>
      </body>
 </html>

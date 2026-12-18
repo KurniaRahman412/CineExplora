@@ -3,61 +3,110 @@
      <head>
           <meta charset="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <title>CineExplora</title>
+          <title>CineExplora — Jelajahi Film & Serial TV</title>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
           <link
-               href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+               href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
                rel="stylesheet"
           />
+          <link rel="stylesheet" href="assets/css/theme.css" />
           <link rel="stylesheet" href="assets/css/styles.css" />
      </head>
      <body>
-          <header>
-               <div class="overlay">
-                    <h1>CineExplora</h1>
-                    <p>Temukan jutaan film dan acara TV terbaik</p>
-                    <form id="search-form" class="pencarian" role="search">
+          <nav class="navbar">
+               <div class="navbar-inner">
+                    <a href="index.html" id="brand-home" class="brand" aria-label="Beranda CineExplora">
+                         <span class="brand-mark" aria-hidden="true">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                   <rect x="2" y="4" width="20" height="16" rx="3" />
+                                   <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+                              </svg>
+                         </span>
+                         <span>Cine<span class="brand-accent">Explora</span></span>
+                    </a>
+                    <span class="nav-subtitle">Katalog Film &amp; Serial TV</span>
+               </div>
+          </nav>
+
+          <header class="hero">
+               <div id="hero-backdrop" class="hero-backdrop" aria-hidden="true"></div>
+               <div class="hero-vignette" aria-hidden="true"></div>
+
+               <div class="hero-content">
+                    <span class="hero-eyebrow">Didukung oleh TMDB</span>
+                    <h1>Temukan Cerita Terbaik<br />Untuk Malam Ini</h1>
+                    <p>Jelajahi film populer, rilisan terbaru, dan serial TV berating tinggi lengkap dengan sinopsis serta trailer.</p>
+
+                    <form id="search-form" class="search-bar" role="search">
+                         <span class="search-icon" aria-hidden="true">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                   <circle cx="11" cy="11" r="8" />
+                                   <path d="M21 21l-4.35-4.35" />
+                              </svg>
+                         </span>
                          <input
                               type="text"
                               id="search"
-                              placeholder="Ketik judul film atau serial TV..."
+                              placeholder="Cari judul film atau serial TV..."
                               aria-label="Cari film atau serial TV"
+                              autocomplete="off"
                          />
-                         <button type="submit" id="cari">Cari</button>
+                         <button
+                              type="button"
+                              id="clear-search"
+                              class="clear-btn"
+                              aria-label="Hapus pencarian"
+                              hidden
+                         >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                                   <path d="M18 6L6 18M6 6l12 12" />
+                              </svg>
+                         </button>
+                         <button type="submit" id="cari" class="btn-primary search-submit">Cari</button>
                     </form>
                </div>
           </header>
 
-          <main>
-               <div class="filter-container">
-                    <button type="button" class="filter-btn active" data-category="popular">
-                         Populer
-                    </button>
-                    <button type="button" class="filter-btn" data-category="now_playing">
-                         Terbaru
-                    </button>
-                    <button type="button" class="filter-btn" data-category="top_rated">
-                         Rating Tertinggi
-                    </button>
-               </div>
+          <main class="main-shell">
+               <section id="controls-bar" class="controls-bar" aria-label="Filter dan informasi hasil">
+                    <div class="filter-group" role="tablist" aria-label="Kategori film">
+                         <button type="button" class="filter-btn active" data-category="popular" role="tab">
+                              Populer
+                         </button>
+                         <button type="button" class="filter-btn" data-category="now_playing" role="tab">
+                              Terbaru
+                         </button>
+                         <button type="button" class="filter-btn" data-category="top_rated" role="tab">
+                              Rating Tertinggi
+                         </button>
+                    </div>
 
-               <div id="result-info">
-                    <span id="result-count"></span>
-               </div>
+                    <div id="result-info" class="result-pill">
+                         <span id="result-count"></span>
+                    </div>
+               </section>
 
-               <div id="container" class="daftar-film"></div>
+               <section id="container" class="daftar-film" aria-live="polite"></section>
 
-               <div id="pagination-container">
-                    <button type="button" class="pagination-btn" id="previous-btn">
-                         ← Kembali
+               <nav id="pagination-container" class="pagination" aria-label="Navigasi halaman">
+                    <button type="button" class="pagination-btn nav-arrow" id="previous-btn">
+                         ← Sebelumnya
                     </button>
-                    <div id="pagination-number"></div>
-                    <button type="button" class="pagination-btn" id="next-btn">
+                    <div id="pagination-number" class="pagination-numbers"></div>
+                    <button type="button" class="pagination-btn nav-arrow" id="next-btn">
                          Selanjutnya →
                     </button>
-               </div>
+               </nav>
           </main>
+
+          <footer class="site-footer">
+               <div class="footer-inner">
+                    <span><strong>CineExplora</strong> — Eksplorasi film &amp; serial TV dalam satu tempat.</span>
+                    <span>Data &amp; gambar bersumber dari TMDB API.</span>
+               </div>
+          </footer>
+
           <script src="assets/js/script.js"></script>
      </body>
 </html>
